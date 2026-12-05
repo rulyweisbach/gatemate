@@ -89,6 +89,21 @@ export interface Trip {
 // A trip a user is creating/editing (no server-assigned fields yet).
 export type TripInput = Omit<Trip, 'tripId' | 'userId' | 'label' | 'status' | 'createdAt'>;
 
+// What POST /trips/parse extracts from a free-text trip description —
+// exactly the AddTrip form's fields, empty strings where nothing was said.
+export interface ParsedTripFields {
+  method: 'flight' | 'destination' | 'planning';
+  flightNumber: string;
+  destination: string;
+  travelDate: string;
+  returnDate: string;
+  eventType: TripEventType | '';
+  eventName: string;
+  companionType: CompanionType | '';
+  kidsAges: string;
+  intents: string[];
+}
+
 // A matched traveler in a trip's People feed.
 export type MatchReason =
   | 'sameFlight'

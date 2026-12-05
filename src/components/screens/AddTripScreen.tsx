@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plane, Hash, Calendar, MapPin, RotateCcw, ArrowLeft, Mic, Trash2, Lightbulb } from 'lucide-react';
+import { Plane, Hash, Calendar, MapPin, RotateCcw, ArrowLeft, Mic, Trash2, Lightbulb, Sparkles } from 'lucide-react';
 import { useApi } from '../../api/client';
 import { content, tripIntentOptions } from '../../content';
 import type { TripEventType, CompanionType } from '../../types';
@@ -45,6 +45,36 @@ export default function AddTripScreen() {
   const [kidsAges, setKidsAges] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // AI assist: free text in, form fields out. The user reviews before saving.
+  const [aiText, setAiText] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiNote, setAiNote] = useState<{ text: string; ok: boolean } | null>(null);
+
+  const aiFill = async () => {
+    if (aiBusy || !aiText.trim()) return;
+    setAiBusy(true);
+    setAiNote(null);
+    try {
+      const { fields } = await api.parseTrip(aiText.trim());
+      setMethod(fields.method);
+      setFlightNumber(fields.flightNumber);
+      setDestination(fields.destination);
+      setTravelDate(fields.travelDate);
+      setReturnDate(fields.returnDate);
+      setEventType(fields.eventType);
+      setEventName(fields.eventName);
+      setCompanionType(fields.companionType);
+      setKidsAges(fields.kidsAges);
+      if (fields.intents.length) setIntents(fields.intents);
+      setAiNote({ text: c.aiFilled, ok: true });
+    } catch (e) {
+      const notConfigured = e instanceof Error && e.message.includes('503');
+      setAiNote({ text: notConfigured ? c.aiNotConfigured : c.aiError, ok: false });
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const toggleIntent = (id: string) =>
     setIntents((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
@@ -129,6 +159,48 @@ export default function AddTripScreen() {
       </div>
 
       <div className="flex flex-col gap-5 px-5 py-5" style={{ paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}>
+        {/* AI assist: describe the trip, let Claude fill the form below */}
+        {!editId && (
+          <div
+            className="rounded-2xl p-4"
+            style={{ background: 'rgba(125,211,252,0.08)', border: '1px solid rgba(125,211,252,0.25)' }}
+          >
+            <p className="flex items-center gap-1.5 text-sm font-bold text-white mb-2">
+              <Sparkles size={15} style={{ color: '#7dd3fc' }} /> {c.aiTitle}
+            </p>
+            <textarea
+              value={aiText}
+              onChange={(e) => setAiText(e.target.value)}
+              placeholder={c.aiPlaceholder}
+              rows={3}
+              className="w-full rounded-xl px-3 py-2.5 text-sm text-white resize-none"
+              style={{
+                background: 'rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.15)',
+                outline: 'none',
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => void aiFill()}
+              disabled={aiBusy || !aiText.trim()}
+              className="mt-2 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold"
+              style={{
+                background: aiBusy || !aiText.trim() ? 'rgba(125,211,252,0.3)' : '#7dd3fc',
+                color: '#0b1a3b',
+              }}
+            >
+              <Sparkles size={15} />
+              {aiBusy ? c.aiFilling : c.aiFill}
+            </button>
+            {aiNote && (
+              <p className="mt-2 text-xs" style={{ color: aiNote.ok ? '#86efac' : '#ffb4b4' }}>
+                {aiNote.text}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Method toggle */}
         <div
           className="flex gap-2 p-1 rounded-2xl"

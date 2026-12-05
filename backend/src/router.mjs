@@ -21,6 +21,7 @@ import { handler as getGroupMessages } from './handlers/getGroupMessages.mjs';
 import { handler as sendGroupMessage } from './handlers/sendGroupMessage.mjs';
 import { handler as removeMember } from './handlers/removeMember.mjs';
 import { handler as createTrip } from './handlers/createTrip.mjs';
+import { handler as parseTrip } from './handlers/parseTrip.mjs';
 import { handler as listTrips } from './handlers/listTrips.mjs';
 import { handler as getTrip } from './handlers/getTrip.mjs';
 import { handler as updateTrip } from './handlers/updateTrip.mjs';
@@ -62,6 +63,7 @@ const routes = [
   { method: 'GET',    re: /^\/groups\/([^/]+)$/,           fn: getGroup,         params: ['id'] },
   { method: 'DELETE', re: /^\/groups\/([^/]+)$/,           fn: deleteGroup,      params: ['id'] },
   // Trips (more specific sub-paths before /trips/{id})
+  { method: 'POST',   re: /^\/trips\/parse$/,                fn: parseTrip,        params: [] },
   { method: 'POST',   re: /^\/trips$/,                      fn: createTrip,       params: [] },
   { method: 'GET',    re: /^\/trips$/,                      fn: listTrips,        params: [] },
   { method: 'GET',    re: /^\/trips\/([^/]+)\/people$/,     fn: getTripPeople,    params: ['id'] },

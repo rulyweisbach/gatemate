@@ -324,6 +324,13 @@
     }
   },
   "tripSetup": {
+    "aiTitle": "Describe your trip",
+    "aiPlaceholder": "e.g. Flying with the family to Thailand April 7-15 on LY083, want to meet other families",
+    "aiFill": "Fill it for me",
+    "aiFilling": "Reading your trip...",
+    "aiFilled": "Done - check the details below and tweak anything",
+    "aiNotConfigured": "The AI assistant isn't set up yet.",
+    "aiError": "Couldn't read that - try adding the destination and dates.",
     "title": "Where are you going?",
     "subtitle": "Add your flight, or start with your destination and date.",
     "flightOptionTitle": "Flight Number",

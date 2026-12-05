@@ -222,6 +222,9 @@ Resources:
                 Action: s3:PutObject
                 Resource: !Sub "${MediaBucket.Arn}/photos/*"
               - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/gatemate/anthropic-api-key"
+              - Effect: Allow
                 Action:
                   - cognito-idp:ListUsers
                   - cognito-idp:AdminDeleteUser
@@ -470,6 +473,15 @@ Resources:
     Properties:
       ApiId: !Ref HttpApi
       RouteKey: "POST /trips"
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub "integrations/${Integration}"
+
+  RouteParseTrip:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "POST /trips/parse"
       AuthorizationType: JWT
       AuthorizerId: !Ref JwtAuthorizer
       Target: !Sub "integrations/${Integration}"

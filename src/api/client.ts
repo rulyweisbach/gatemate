@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { useAuth } from 'react-oidc-context';
 import { API_URL } from '../auth/authConfig';
-import type { Profile, ApiMessage, Group, AdminUser, AdminTrip, Match, Trip, TripInput, TripPerson, ContextType, ProfileTrip } from '../types';
+import type { Profile, ApiMessage, Group, AdminUser, AdminTrip, Match, Trip, TripInput, TripPerson, ContextType, ProfileTrip, ParsedTripFields } from '../types';
 
 // Group creation payload: group fields plus the shared context to attach to.
 type GroupInput = Partial<Group> & { contextType?: ContextType };
@@ -87,6 +87,9 @@ export function useApi() {
 
       createTrip: (trip: TripInput): Promise<{ trip: Trip }> =>
         request('/trips', { method: 'POST', body: JSON.stringify(trip) }),
+
+      parseTrip: (text: string): Promise<{ fields: ParsedTripFields }> =>
+        request('/trips/parse', { method: 'POST', body: JSON.stringify({ text }) }),
 
       updateTrip: (id: string, trip: TripInput): Promise<{ trip: Trip }> =>
         request(`/trips/${id}`, { method: 'PUT', body: JSON.stringify(trip) }),
